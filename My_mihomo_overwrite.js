@@ -4,127 +4,68 @@
 // 参考 Verge Rev 示例 Script 配置
 
 // 🟢 针对 .list 文本规则：万能兼容模式
-const txtProvider = {
-  "type": "http",
-  "format": "text",
-  "behavior": "classical", // 设为 classical 以兼容 DOMAIN-KEYWORD 和 IP-CIDR  
-  "interval": 86400
-};
+const txtProvider = { "type": "http", "format": "text", "behavior": "classical", "interval": 86400 }; // 设为 classical 以兼容 DOMAIN-KEYWORD 和 IP-CIDR
 
 // 🔵 针对 .mrs 二进制规则：极致性能模式
-const mrsProvider = {
-  "type": "http",
-  "format": "mrs",
-  "behavior": "domain",    // MRS 核心优势是 Domain 树匹配，设为 domain 性能最高
-  "interval": 86400
-};
+const mrsProvider = { "type": "http", "format": "mrs", "behavior": "domain", "interval": 86400 }; // MRS 核心优势是 Domain 树匹配，设为 domain 性能最高
 
-const groupBaseOption = {
-  "url": "https://cp.cloudflare.com/generate_204",
-  "interval": 300,
-  "tolerance": 80,
-  "timeout": 5000,
-  "lazy": true  // 新增：懒加载，减少启动压力
-};
-
+const groupBaseOption = { "url": "https://cp.cloudflare.com/generate_204", "interval": 300, "tolerance": 80, "timeout": 8000, "lazy": true }; // 懒加载，减少启动压力
 const excludeFilter = "(?i)Traffic|Expire|Premium|GB|流量|到期|过期|剩余|已用|余额|订阅|官网|网址|地址|获取|更新|版本|备用|通知|提示|说明|教程|联系|客服|工单|频道|群|邀请|关注|返利|公益|机场|禁止|无法|超时|企业|通路|本站|失联|⚠️|@";
+const tlsFingerprintTypes = ["vmess", "vless", "trojan", "anytls", "tuic", "hysteria2"];
 
 function main(config) {
   const proxyCount = config?.proxies?.length ?? 0;
-  const proxyProviderCount =
-    typeof config?.["proxy-providers"] === "object"
-      ? Object.keys(config["proxy-providers"]).length
-      : 0;
-  if (proxyCount === 0 && proxyProviderCount === 0) {
-    throw new Error("配置文件中未找到任何代理");
-  }
+  const proxyProviderCount = typeof config?.["proxy-providers"] === "object" ? Object.keys(config["proxy-providers"]).length : 0;
+  if (proxyCount === 0 && proxyProviderCount === 0) throw new Error("配置文件中未找到任何代理");
 
   // ── 基础设置 ──────────────────────────────────────────
   config["mixed-port"] = 7890;
-  config["allow-lan"] = false;          // 修复：Mac 个人使用改为 false，true 会暴露局域网
+  config["allow-lan"] = false;
   config["ipv6"] = false;
-  config["log-level"] = "warning";      // 修复：error 级别太低会漏掉有用日志，改 warning
-  config["find-process-mode"] = "off";  // 修复：strict 在 Mac 需要完整磁盘权限，改为 off
-  config["keep-alive-idle"] = 120;      // 有效：120秒无数据才开始探测
-  config["keep-alive-interval"] = 30;   // 有效：探测包间隔30秒
+  config["log-level"] = "warning";
+  config["find-process-mode"] = "off";
   config["tcp-concurrent"] = true;
-  config["unified-delay"] = true;
-  config["profile"] = {
-    "store-selected": true,
-    "store-fake-ip": true
-  };
-  config["ntp"] = {
-    "enable": true,
-    "write-to-system": false,
-    "server": "time.apple.com",
-    "server-port": 123
-  };
-  config["hosts"] = {
-    "dns.alidns.com": ["223.5.5.5", "223.6.6.6"],
-    "doh.pub": ["1.12.12.12", "120.53.53.53"],
-    "dns.google":     ["8.8.8.8", "8.8.4.4"]
-  };
+  config["auto-detect-interface"] = true;
+  config["tun"] = { "enable": false };
+  delete config["keep-alive-idle"];
+  delete config["keep-alive-interval"];
+
+  config["profile"] = { "store-selected": true, "store-fake-ip": true };
+  config["ntp"] = { "enable": true, "write-to-system": false, "server": "time.apple.com", "port": 123, "interval": 30 };
+  config["hosts"] = { "dns.alidns.com": ["223.5.5.5", "223.6.6.6"], "doh.pub": ["1.12.12.12", "120.53.53.53"], "dns.google": ["8.8.8.8", "8.8.4.4"] };
   config["global-client-fingerprint"] = "chrome";
   if (config["proxy-providers"]) {
     Object.values(config["proxy-providers"]).forEach(p => {
-      p.override = {
-        ...(p.override || {}),
-        "client-fingerprint": "chrome"
-      };
+      if (!p || typeof p !== "object") return;
+      p.override = { ...(p.override || {}), "client-fingerprint": p.override?.["client-fingerprint"] || "chrome" };
     });
   }
-  if (config["proxies"]) {
+  if (Array.isArray(config["proxies"])) {
     config.proxies.forEach(p => {
-      if (["vmess", "vless", "trojan", "anytls"].includes(p.type)) {
-        p["client-fingerprint"] = p["client-fingerprint"] || "chrome";
-      }
+      if (!p || !tlsFingerprintTypes.includes(p.type)) return;
+      p["client-fingerprint"] = p["client-fingerprint"] || "chrome";
     });
   }
 
   // ── DNS ──────────────────────────────────────────────
-config["dns"] = {
-  "enable": true,
-  "ipv6": false,
-  "use-hosts": true,
-  "use-system-hosts": true,
-  "respect-rules": true,
-  "cache-algorithm": "arc",
-  "listen": "127.0.0.1:1053",
-  "enhanced-mode": "fake-ip",
-  "fake-ip-range": "198.18.0.1/16",
-  "fake-ip-filter": ["+.lan", "+.local", "+.localdomain", "localhost", "time.apple.com", "time.windows.com", "time.cloudflare.com", "+.pool.ntp.org", "+.ntp.org", "ntp.aliyun.com", "ntp1.aliyun.com", "+.stun.*", "stun.*", "+.msftconnecttest.com", "+.msftncsi.com", "captive.apple.com", "*.apple.com.cn", "localhost.ptlogin2.qq.com", "+.xiaohongshu.com", "+.xhscdn.com", "+.xhslink.com", "+.xhsamy.com", "+.xhesp.com", "+.xhs-ai.com", "+.feishu.cn", "+.feishu.net", "+.feishucdn.com", "+.feishuimg.com", "+.feishupkg.com", "+.larksuite.com", "+.pupufz.com", "geosite:cn"],
-  "default-nameserver": ["223.5.5.5", "119.29.29.29"],
-  "proxy-server-nameserver": ["223.5.5.5", "119.29.29.29"],
-  "nameserver": ["https://cloudflare-dns.com/dns-query", "https://dns.google/dns-query"],
-  "direct-nameserver": ["https://dns.alidns.com/dns-query", "https://doh.pub/dns-query"],
-  "nameserver-policy": {
-    "geosite:cn,private": ["https://dns.alidns.com/dns-query", "https://doh.pub/dns-query"]
-  },
-  "fallback": []
-};
+  config["dns"] = {
+    "enable": true, "ipv6": false, "use-hosts": true, "use-system-hosts": true, "respect-rules": true, "cache-algorithm": "arc",
+    "listen": "127.0.0.1:1053", "enhanced-mode": "fake-ip", "fake-ip-range": "198.18.0.1/16",
+    "fake-ip-filter": ["+.lan", "+.local", "+.localdomain", "localhost", "time.apple.com", "time.windows.com", "time.cloudflare.com", "+.pool.ntp.org", "+.ntp.org", "ntp.aliyun.com", "ntp1.aliyun.com", "+.stun.*", "stun.*", "+.msftconnecttest.com", "+.msftncsi.com", "captive.apple.com", "+.apple.com.cn", "localhost.ptlogin2.qq.com", "+.xiaohongshu.com", "+.xhscdn.com", "+.xhslink.com", "+.xhsamy.com", "+.xhesp.com", "+.xhs-ai.com", "+.feishu.cn", "+.feishu.net", "+.feishucdn.com", "+.feishuimg.com", "+.feishupkg.com", "+.larksuite.com", "+.pupufz.com", "geosite:cn"],
+    "default-nameserver": ["223.5.5.5", "119.29.29.29"], "proxy-server-nameserver": ["223.5.5.5", "119.29.29.29"],
+    "nameserver": ["https://cloudflare-dns.com/dns-query", "https://dns.google/dns-query"], "direct-nameserver": ["https://dns.alidns.com/dns-query", "https://doh.pub/dns-query"],
+    "nameserver-policy": { "geosite:cn,private": ["https://dns.alidns.com/dns-query", "https://doh.pub/dns-query"] }, "fallback": []
+  };
+
   // ── GeoData ───────────────────────────────────────────
   config["geodata-mode"] = true;
-  config["geodata-loader"] = "standard";   // 有效：Mac 内存充足推荐
-  config["geosite-matcher"] = "succinct";  // 有效：更快域名匹配算法
-  config["geox-url"] = {
-    "geoip":   "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geoip.dat",
-    "geosite": "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geosite.dat",
-    "mmdb":    "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/country.mmdb",
-    "asn":     "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/GeoLite2-ASN.mmdb"
-  };
+  config["geodata-loader"] = "standard";
+  config["geosite-matcher"] = "succinct";
+  config["geox-url"] = { "geoip": "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geoip.dat", "geosite": "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geosite.dat", "mmdb": "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/country.mmdb", "asn": "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/GeoLite2-ASN.mmdb" };
 
   // ── Sniffer ───────────────────────────────────────────
-config["sniffer"] = {
-    "enable": true,
-    "force-dns-mapping": true,
-    "parse-pure-ip": true,
-    "sniff": {
-      "TLS":  { "ports": ["443", "8443"] },
-      "HTTP": { "ports": ["80", "8080", "8880"], "override-destination": true }
-    },
-    "skip-domain": ["time.apple.com", "ntp.aliyun.com", "captive.apple.com", "msftconnecttest.com", "msftncsi.com", "*.github.com", "+.rules.dat", "+.rules.mrs"]
-  };
-
+  config["sniffer"] = { "enable": true, "force-dns-mapping": true, "parse-pure-ip": true, "sniff": { "TLS": { "ports": ["443", "8443"] }, "HTTP": { "ports": ["80", "8080", "8880"], "override-destination": true } }, "skip-domain": ["time.apple.com", "ntp.aliyun.com", "captive.apple.com", "msftconnecttest.com", "msftncsi.com", "+.github.com", "+.rules.dat", "+.rules.mrs"] };
+  
   // ── 代理组 ────────────────────────────────────────────
   config["proxy-groups"] = [
     {
