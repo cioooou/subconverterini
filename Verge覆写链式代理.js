@@ -91,7 +91,7 @@ function main(config) {
       "name": "🌊 低载链路",
       "type": "url-test",
       "include-all": true,
-      "filter": "(?i)0\\.|低倍|宽带|流量|⁶|实验",
+      "filter": "(?i)(?:0\\.[0-9]+|0\\s*[xX倍]|(?:半价|折扣|低倍|低率|特惠|免费|白嫖|公益|体验|试用|实验|宽带|流量|⁶))",
       "exclude-filter": excludeFilter,
       "icon": "https://fastly.jsdelivr.net/gh/Koolson/Qure/IconSet/Color/Available_1.png"
     },
@@ -141,7 +141,7 @@ function main(config) {
       ...groupBaseOption,
       "name": "📹 油管视频",
       "type": "select",
-      "proxies": ["🔰 节点选择", "🇭🇰 香港节点", "🇹🇼 台湾节点", "🇯🇵 日本节点", "🇸🇬 狮城节点", "🇺🇸 美国节点"],
+      "proxies": ["🌊 低载链路", "🔰 节点选择", "🇭🇰 香港节点", "🇹🇼 台湾节点", "🇯🇵 日本节点", "🇸🇬 狮城节点", "🇺🇸 美国节点"],
       "icon": "https://fastly.jsdelivr.net/gh/Koolson/Qure/IconSet/Color/YouTube.png"
     },
     {
