@@ -28,15 +28,15 @@ function main(config) {
   if (config["proxy-providers"]) Object.values(config["proxy-providers"]).forEach(p => { if (p && typeof p === "object") p.override = { ...(p.override || {}), "udp": true, "client-fingerprint": "chrome" }; });
   if (Array.isArray(config["proxies"])) config.proxies.forEach(p => { if (p && typeof p === "object") { p["udp"] = true; p["client-fingerprint"] = p["client-fingerprint"] || "chrome"; } });
 
-  config["dns"] = {
+config["dns"] = {
     "enable": true, "ipv6": false, "use-hosts": true, "use-system-hosts": true, "respect-rules": true, "cache-algorithm": "arc",
-    "enhanced-mode": "fake-ip", "fake-ip-range": "198.18.0.1/16",
+    "listen": "127.0.0.1:1053", "enhanced-mode": "fake-ip", "fake-ip-range": "198.18.0.1/16",
     "fake-ip-filter": ["+.lan", "+.local", "+.localdomain", "localhost", "time.apple.com", "time.windows.com", "time.cloudflare.com", "+.pool.ntp.org", "+.ntp.org", "ntp.aliyun.com", "ntp1.aliyun.com", "+.stun.*", "stun.*", "+.msftconnecttest.com", "+.msftncsi.com", "captive.apple.com", "+.apple.com.cn", "localhost.ptlogin2.qq.com", "+.xiaohongshu.com", "+.xhscdn.com", "+.xhslink.com", "+.xhsamy.com", "+.xhesp.com", "+.xhs-ai.com", "+.feishu.cn", "+.feishu.net", "+.feishucdn.com", "+.feishuimg.com", "+.feishupkg.com", "+.larksuite.com", "+.pupufz.com"],
     "default-nameserver": ["223.5.5.5", "119.29.29.29"],
     "proxy-server-nameserver": ["223.5.5.5", "119.29.29.29", "https://dns.alidns.com/dns-query", "https://doh.pub/dns-query"],
-    "nameserver": ["https://dns.alidns.com/dns-query", "https://doh.pub/dns-query"],
+    "nameserver": ["https://cloudflare-dns.com/dns-query", "https://dns.google/dns-query"],
     "direct-nameserver": ["223.5.5.5", "119.29.29.29", "https://dns.alidns.com/dns-query", "https://doh.pub/dns-query"],
-    "nameserver-policy": { "geosite:cn,private": ["https://dns.alidns.com/dns-query", "https://doh.pub/dns-query"], "geosite:geolocation-!cn": ["https://dns.google/dns-query", "https://cloudflare-dns.com/dns-query"] },
+    "nameserver-policy": { "geosite:cn,private": ["https://dns.alidns.com/dns-query", "https://doh.pub/dns-query"] },
     "fallback": []
   };
 
