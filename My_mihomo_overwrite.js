@@ -1,98 +1,127 @@
-// 深度参考 AnYiEE & mwmi & Ckrvxr 大佬配置，适配 Mac + Sub 多机场聚合 + CN 网络测速与防泄漏
-const txtProvider = { "type": "http", "format": "text", "behavior": "classical", "interval": 86400 };
-const mrsProvider = { "type": "http", "format": "mrs", "behavior": "domain", "interval": 86400 };
+// 深度参考 AnYiEE & mwmi 大佬配置，适配 Mac
+//https://gist.github.com/AnYiEE/fdce3f476dbdc1a905c9255d71c131f7
+//https://github.com/mwmi/ClashVergeGlobalScript
+// 参考 Verge Rev 示例 Script 配置
+
+// 🟢 针对 .list 文本规则：万能兼容模式
+const txtProvider = {
+  "type": "http",
+  "format": "text",
+  "behavior": "classical", // 设为 classical 以兼容 DOMAIN-KEYWORD 和 IP-CIDR  
+  "interval": 86400
+};
+
+// 🔵 针对 .mrs 二进制规则：极致性能模式
+const mrsProvider = {
+  "type": "http",
+  "format": "mrs",
+  "behavior": "domain",    // MRS 核心优势是 Domain 树匹配，设为 domain 性能最高
+  "interval": 86400
+};
+
 const groupBaseOption = {
-  "url": "https://www.gstatic.com/generate_204",
-  "interval": 300,
-  "tolerance": 100,
-  "timeout": 3000,
-  "lazy": false,
+  "url": "https://cp.cloudflare.com/generate_204",
+  "interval": 240,
+  "tolerance": 80,
+  "timeout": 2200,
+  "max-failed-times": 1,
+  "lazy": true  // 新增：懒加载，减少启动压力
 };
 
 function main(config) {
   const proxyCount = config?.proxies?.length ?? 0;
-  const proxyProviderCount = typeof config?.["proxy-providers"] === "object" ? Object.keys(config["proxy-providers"]).length : 0;
-  if (proxyCount === 0 && proxyProviderCount === 0) throw new Error("配置文件中未找到任何代理");
+  const proxyProviderCount =
+    typeof config?.["proxy-providers"] === "object"
+      ? Object.keys(config["proxy-providers"]).length
+      : 0;
+  if (proxyCount === 0 && proxyProviderCount === 0) {
+    throw new Error("配置文件中未找到任何代理");
+  }
 
+  // ── 基础设置 ──────────────────────────────────────────
   config["mixed-port"] = 7890;
-  config["allow-lan"] = false;
+  config["allow-lan"] = false;          // 修复：Mac 个人使用改为 false，true 会暴露局域网
   config["ipv6"] = false;
-  config["log-level"] = "warning";
-  config["find-process-mode"] = "off";
+  config["log-level"] = "warning";      // 修复：error 级别太低会漏掉有用日志，改 warning
+  config["find-process-mode"] = "off";  // 修复：strict 在 Mac 需要完整磁盘权限，改为 off
+  config["keep-alive-idle"] = 120;      // 有效：120秒无数据才开始探测
+  config["keep-alive-interval"] = 30;   // 有效：探测包间隔30秒
   config["tcp-concurrent"] = true;
   config["unified-delay"] = true;
-  config["auto-detect-interface"] = true;
-  config["tun"] = { "enable": false };
-  delete config["keep-alive-idle"];
-  delete config["keep-alive-interval"];
-
-  config["profile"] = { "store-selected": true, "store-fake-ip": true };
-  config["ntp"] = { "enable": true, "write-to-system": false, "server": "time.apple.com", "port": 123, "interval": 30 };
+  config["profile"] = {
+    "store-selected": true,
+    "store-fake-ip": true
+  };
+  config["ntp"] = {
+    "enable": true,
+    "write-to-system": false,
+    "server": "time.apple.com",
+    "server-port": 123
+  };
   config["hosts"] = {
     "dns.alidns.com": ["223.5.5.5", "223.6.6.6"],
     "doh.pub": ["1.12.12.12", "120.53.53.53"],
-    "dns.google": ["8.8.8.8", "8.8.4.4"],
-    "cloudflare-dns.com": ["1.1.1.1", "1.0.0.1"]
+    "dns.google":     ["8.8.8.8", "8.8.4.4"]
   };
+  config["global-client-fingerprint"] = "chrome";
+  if (config["proxy-providers"]) {
+    Object.values(config["proxy-providers"]).forEach(p => {
+      p.override = {
+        ...(p.override || {}),
+        "client-fingerprint": "chrome"
+      };
+    });
+  }
+  if (config["proxies"]) {
+    config.proxies.forEach(p => {
+      if (["vmess", "vless", "trojan", "anytls"].includes(p.type)) {
+        p["client-fingerprint"] = p["client-fingerprint"] || "chrome";
+      }
+    });
+  }
 
-  config["dns"] = {
-    "enable": true,
-    "ipv6": false,
-    "use-hosts": true,
-    "use-system-hosts": true,
-    "respect-rules": false,
-    "cache-algorithm": "arc",
-    "listen": "127.0.0.1:1053",
-    "enhanced-mode": "fake-ip",
-    "fake-ip-range": "198.18.0.1/16",
-    "fake-ip-filter": [
-      "+.lan", "+.local", "+.localdomain", "localhost",
-      "time.apple.com", "time.windows.com", "time.cloudflare.com",
-      "+.pool.ntp.org", "+.ntp.org", "ntp.aliyun.com", "ntp1.aliyun.com",
-      "+.stun.*", "stun.*",
-      "+.msftconnecttest.com", "+.msftncsi.com",
-      "captive.apple.com", "+.apple.com.cn",
-      "localhost.ptlogin2.qq.com",
-      "+.xiaohongshu.com", "+.xhscdn.com", "+.xhslink.com", "+.xhsamy.com", "+.xhesp.com", "+.xhs-ai.com",
-      "+.feishu.cn", "+.feishu.net", "+.feishucdn.com", "+.feishuimg.com", "+.feishupkg.com", "+.larksuite.com",
-      "+.pupufz.com"
-    ],
-    "default-nameserver": ["223.5.5.5", "119.29.29.29"],
-    "proxy-server-nameserver": ["223.5.5.5", "119.29.29.29", "https://dns.alidns.com/dns-query"],
-    "direct-nameserver": ["223.5.5.5", "119.29.29.29", "https://dns.alidns.com/dns-query", "https://doh.pub/dns-query"],
-    "nameserver": ["223.5.5.5", "119.29.29.29", "https://dns.alidns.com/dns-query", "https://doh.pub/dns-query"],
-    "fallback": ["https://cloudflare-dns.com/dns-query", "https://dns.google/dns-query"],
-    "fallback-filter": {
-      "geoip": true,
-      "geoip-code": "CN",
-      "ipcidr": ["240.0.0.0/4"]
-    }
-  };
-
+  // ── DNS ──────────────────────────────────────────────
+config["dns"] = {
+  "enable": true,
+  "ipv6": false,
+  "use-hosts": true,
+  "use-system-hosts": true,
+  "respect-rules": true,
+  "cache-algorithm": "arc",
+  "listen": "127.0.0.1:1053",
+  "enhanced-mode": "fake-ip",
+  "fake-ip-range": "198.18.0.1/16",
+  "fake-ip-filter": ["+.lan", "+.local", "+.localdomain", "localhost", "time.apple.com", "time.windows.com", "time.cloudflare.com", "+.pool.ntp.org", "+.ntp.org", "ntp.aliyun.com", "ntp1.aliyun.com", "+.stun.*", "stun.*", "+.msftconnecttest.com", "+.msftncsi.com", "captive.apple.com", "*.apple.com.cn", "localhost.ptlogin2.qq.com", "+.xiaohongshu.com", "+.xhscdn.com", "+.xhslink.com", "+.xhsamy.com", "+.xhesp.com", "+.xhs-ai.com", "+.feishu.cn", "+.feishu.net", "+.feishucdn.com", "+.feishuimg.com", "+.feishupkg.com", "+.larksuite.com", "+.pupufz.com", "geosite:cn"],
+  "default-nameserver": ["223.5.5.5", "119.29.29.29"],
+  "proxy-server-nameserver": ["223.5.5.5", "119.29.29.29"],
+  "nameserver": ["https://cloudflare-dns.com/dns-query", "https://dns.google/dns-query"],
+  "direct-nameserver": ["https://dns.alidns.com/dns-query", "https://doh.pub/dns-query"],
+  "nameserver-policy": {
+    "geosite:cn,private": ["https://dns.alidns.com/dns-query", "https://doh.pub/dns-query"]
+  },
+  "fallback": []
+};
+  // ── GeoData ───────────────────────────────────────────
   config["geodata-mode"] = true;
-  config["geodata-loader"] = "standard";
-  config["geosite-matcher"] = "succinct";
+  config["geodata-loader"] = "standard";   // 有效：Mac 内存充足推荐
+  config["geosite-matcher"] = "succinct";  // 有效：更快域名匹配算法
   config["geox-url"] = {
-    "geoip": "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geoip.dat",
+    "geoip":   "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geoip.dat",
     "geosite": "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geosite.dat",
-    "mmdb": "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/country.mmdb",
-    "asn": "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/GeoLite2-ASN.mmdb"
+    "mmdb":    "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/country.mmdb",
+    "asn":     "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/GeoLite2-ASN.mmdb"
   };
 
-  config["sniffer"] = {
+  // ── Sniffer ───────────────────────────────────────────
+config["sniffer"] = {
     "enable": true,
-    "force-dns-mapping": false,
-    "parse-pure-ip": false,
+    "force-dns-mapping": true,
+    "parse-pure-ip": true,
     "sniff": {
-      "TLS": { "ports": ["443", "8443"] },
+      "TLS":  { "ports": ["443", "8443"] },
       "HTTP": { "ports": ["80", "8080", "8880"], "override-destination": true }
     },
-    "skip-domain": [
-      "time.apple.com", "ntp.aliyun.com", "captive.apple.com",
-      "+.icloud.com", "+.mzstatic.com", "+.push.apple.com",
-      "msftconnecttest.com", "msftncsi.com",
-      "+.github.com", "+.rules.dat", "+.rules.mrs"
-    ]
+    "skip-domain": ["time.apple.com", "ntp.aliyun.com", "captive.apple.com", "msftconnecttest.com", "msftncsi.com", "*.github.com", "+.rules.dat", "+.rules.mrs"]
   };
 
   // ── 代理组 ────────────────────────────────────────────
@@ -101,7 +130,7 @@ function main(config) {
       ...groupBaseOption,
       "name": "🔰 节点选择",
       "type": "select",
-      "proxies": ["🔯 故障转移", "🌊 低载链路", "⚖️ 负载均衡", "🇭🇰 香港节点", "🇹🇼 台湾节点", "🇯🇵 日本节点", "🇸🇬 狮城节点", "🇺🇸 美国节点"],
+      "proxies": ["🔯 故障转移", "🌊 低载链路", "⚖️ 负载均衡", "🇭🇰 香港节点", "🇹🇼 台湾节点", "🇯🇵 日本节点", "🇸🇬 狮城节点", "🇺🇸 美国节点"], 
       "include-all": true,
       "icon": "https://fastly.jsdelivr.net/gh/Koolson/Qure/IconSet/Color/Proxy.png"
     },
@@ -110,8 +139,7 @@ function main(config) {
       "name": "🔯 故障转移",
       "type": "fallback",
       "proxies": ["🇭🇰 香港节点", "🇹🇼 台湾节点", "🇯🇵 日本节点", "🇸🇬 狮城节点", "🇺🇸 美国节点"],
-      "interval": 15,
-      "timeout": 1500,
+      "interval": 240,  
       "icon": "https://fastly.jsdelivr.net/gh/Koolson/Qure/IconSet/Color/Find_My.png"
     },
     {
@@ -119,14 +147,14 @@ function main(config) {
       "name": "🌊 低载链路",
       "type": "url-test",
       "include-all": true,
-      "filter": "(?i)(?:0\\.[0-9]+\\s*x?|[xX]\\s*0\\.[0-9]+|0\\s*[xX倍]|⁶|²|⁴)",
+      "filter": "(?i)(?:0\\.[0-9]+\\s*x?|[xX]\\s*0\\.[0-9]+|0\\s*[xX倍]|⁶|²)",
       "icon": "https://fastly.jsdelivr.net/gh/Koolson/Qure/IconSet/Color/Available_1.png"
     },
     {
       ...groupBaseOption,
       "name": "⚖️ 负载均衡",
       "type": "load-balance",
-      "interval": 38000,
+      "interval": 86400,   
       "strategy": "consistent-hashing",
       "include-all": true,
       "icon": "https://fastly.jsdelivr.net/gh/Koolson/Qure/IconSet/Color/Round_Robin.png"
@@ -144,16 +172,16 @@ function main(config) {
       "type": "select",
       "proxies": ["🔰 节点选择", "🇹🇼 台湾节点", "🇯🇵 日本节点", "🇸🇬 狮城节点", "🇺🇸 美国节点"],
       "include-all": true,
-      "filter": "(?i)US|美国|JP|日本|TW|台湾|SG|新加坡",
+      "filter": "(?i)US|美国|JP|日本|TW|台湾|SG|新加坡",  
       "icon": "https://fastly.jsdelivr.net/gh/Koolson/Qure/IconSet/Color/Facebook.png"
     },
     {
       ...groupBaseOption,
       "name": "🤖 AI服务",
       "type": "select",
-      "proxies": ["🇺🇸 美国节点", "🇸🇬 狮城节点", "🇹🇼 台湾节点", "🇯🇵 日本节点"],
+      "proxies": ["🇺🇸 美国节点", "🇸🇬 狮城节点", "🇹🇼 台湾节点", "🇯🇵 日本节点"],      
       "include-all": true,
-      "exclude-filter": "(?i)香港|HK|港|澳门|MO|Russia|俄|Iran|伊朗|KP|朝鲜|Cuba|古巴|Syria|叙利亚|Venezuela|委内瑞拉|Afghanistan|阿富汗|Myanmar|缅甸|Sudan|苏丹|Turkey|TR|Argentina|AR",
+      "filter": "(?i)🇺🇸|🇸🇬|🇹🇼|🇯🇵|🇰🇷|🇬🇧|🇨🇦|🇩🇪|🇫🇷|🇳🇱|🇦🇺|🇮🇳|美国|狮城|新加坡|台湾|日本|韩国|英国|加拿大|德国|法国|荷兰|澳大利亚|澳洲|印度|(\\b(US|United States|SG|Singapore|TW|Taiwan|JP|Japan|KR|Korea|GB|UK|CA|Canada|DE|Germany|FR|France|NL|Netherlands|AU|Australia|IN|India)\\b)",
       "icon": "https://fastly.jsdelivr.net/gh/Koolson/Qure/IconSet/Color/Bot.png"
     },
     {
@@ -167,7 +195,7 @@ function main(config) {
       ...groupBaseOption,
       "name": "📹 油管视频",
       "type": "select",
-      "proxies": ["🌊 低载链路", "🔰 节点选择", "🇭🇰 香港节点", "🇹🇼 台湾节点", "🇯🇵 日本节点", "🇸🇬 狮城节点", "🇺🇸 美国节点"],
+      "proxies": ["🔰 节点选择", "🇭🇰 香港节点", "🇹🇼 台湾节点", "🇯🇵 日本节点", "🇸🇬 狮城节点", "🇺🇸 美国节点"],
       "icon": "https://fastly.jsdelivr.net/gh/Koolson/Qure/IconSet/Color/YouTube.png"
     },
     {
@@ -188,7 +216,7 @@ function main(config) {
       ...groupBaseOption,
       "name": "Ⓜ️ 微软服务",
       "type": "select",
-      "proxies": ["🌊 低载链路", "🔰 节点选择", "🇭🇰 香港节点", "🇺🇸 美国节点", "DIRECT"],
+      "proxies": ["🔰 节点选择", "🇭🇰 香港节点", "🇺🇸 美国节点", "DIRECT"],
       "icon": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Microsoft.png"
     },
     {
@@ -232,7 +260,6 @@ function main(config) {
       "name": "🇹🇼 台湾节点",
       "type": "url-test",
       "include-all": true,
-      "lazy": true,
       "filter": "(?i)🇹🇼|台湾|(\\b(TW|Tai|Taiwan)\\b)",
       "icon": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/China.png"
     },
@@ -241,7 +268,6 @@ function main(config) {
       "name": "🇯🇵 日本节点",
       "type": "url-test",
       "include-all": true,
-      "lazy": true,
       "filter": "(?i)🇯🇵|日本|东京|(\\b(JP|Japan)\\b)",
       "icon": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Japan.png"
     },
@@ -250,7 +276,6 @@ function main(config) {
       "name": "🇸🇬 狮城节点",
       "type": "url-test",
       "include-all": true,
-      "lazy": true,
       "filter": "(?i)🇸🇬|新加坡|狮|(\\b(SG|Singapore)\\b)",
       "icon": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Singapore.png"
     },
@@ -266,24 +291,96 @@ function main(config) {
 
   // ── Rule Providers ────────────────────────────────────
   config["rule-providers"] = {
-    "Block": { ...txtProvider, "url": "https://raw.githubusercontent.com/cioooou/subconverterini/main/Block.list", "path": "./rules/Block.list" },
-    "UnBan": { ...txtProvider, "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/UnBan.list", "path": "./rules/UnBan.list" },
-    "WeChat": { ...txtProvider, "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/Wechat.list", "path": "./rules/WeChat.list" },
-    "AI": { ...txtProvider, "url": "https://raw.githubusercontent.com/cioooou/subconverterini/refs/heads/main/AI.list", "path": "./rules/AI.list" },
-    "GoogleFCM": { ...txtProvider, "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/GoogleFCM.list", "path": "./rules/GoogleFCM.list" },
-    "YouTube": { ...mrsProvider, "url": "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/youtube.mrs", "path": "./rules/youtube.mrs" },
-    "Google": { ...mrsProvider, "url": "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/google.mrs", "path": "./rules/google.mrs" },
-    "Facebook": { ...mrsProvider, "url": "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/facebook.mrs", "path": "./rules/facebook.mrs" },
-    "Instagram": { ...mrsProvider, "url": "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/instagram.mrs", "path": "./rules/instagram.mrs" },
-    "Apple": { ...mrsProvider, "url": "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/apple.mrs", "path": "./rules/apple.mrs" },
-    "Telegram": { ...txtProvider, "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Telegram/Telegram.list", "path": "./rules/Telegram.list" },
-    "TikTok": { ...mrsProvider, "url": "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/tiktok.mrs", "path": "./rules/tiktok.mrs" },
-    "Spotify": { ...mrsProvider, "url": "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/spotify.mrs", "path": "./rules/spotify.mrs" },
-    "Microsoft": { ...txtProvider, "url": "https://raw.githubusercontent.com/cioooou/subconverterini/refs/heads/main/Microsoft.list", "path": "./rules/Microsoft.list" },
-    "Proxy": { ...txtProvider, "url": "https://raw.githubusercontent.com/cioooou/subconverterini/refs/heads/main/Proxy.list", "path": "./rules/Proxy.list" },
-    "Lan": { ...txtProvider, "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Lan/Lan.list", "path": "./rules/Lan.list" },
-    "Download": { ...txtProvider, "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Download/Download.list", "path": "./rules/Download.list" },
-    "China": { ...txtProvider, "url": "https://raw.githubusercontent.com/cioooou/subconverterini/refs/heads/main/China.list", "path": "./rules/China.list" }
+    "Block": {
+      ...txtProvider,
+      "url": "https://raw.githubusercontent.com/cioooou/subconverterini/main/Block.list",
+      "path": "./rules/Block.list"
+    },
+    "UnBan": {
+      ...txtProvider,
+      "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/UnBan.list",
+      "path": "./rules/UnBan.list"
+    },
+    "WeChat": {
+      ...txtProvider,
+      "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/Wechat.list",
+      "path": "./rules/WeChat.list"
+    },
+    "AI": {
+      ...txtProvider,
+      "url": "https://raw.githubusercontent.com/cioooou/subconverterini/refs/heads/main/AI.list",
+      "path": "./rules/AI.list"
+    },
+    "GoogleFCM": {
+      ...txtProvider,
+      "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/GoogleFCM.list",
+      "path": "./rules/GoogleFCM.list"
+    },
+    "YouTube": {
+      ...mrsProvider,
+      "url": "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/youtube.mrs",
+      "path": "./rules/youtube.mrs"
+    },
+    "Google": {
+      ...mrsProvider,
+      "url": "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/google.mrs",   
+      "path": "./rules/google.mrs"
+    },
+    "Facebook": {
+      ...mrsProvider,
+      "url": "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/facebook.mrs",
+      "path": "./rules/facebook.mrs"
+    },
+    "Instagram": {
+      ...mrsProvider,
+      "url": "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/instagram.mrs",
+      "path": "./rules/instagram.mrs"
+    },
+    "Apple": {
+      ...mrsProvider,
+      "url": "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/apple.mrs",
+      "path": "./rules/apple.mrs"
+    },
+    "Telegram": {
+      ...txtProvider,
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Telegram/Telegram.list",
+      "path": "./rules/Telegram.list"
+    },
+    "TikTok": {
+      ...mrsProvider,
+      "url": "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/tiktok.mrs",
+      "path": "./rules/tiktok.mrs"
+    },
+    "Spotify": {
+      ...mrsProvider,
+      "url": "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/spotify.mrs",
+      "path": "./rules/spotify.mrs"
+    },
+    "Microsoft": {
+      ...txtProvider,
+      "url": "https://raw.githubusercontent.com/cioooou/subconverterini/refs/heads/main/Microsoft.list",
+      "path": "./rules/Microsoft.list"
+    },
+    "Proxy": {
+      ...txtProvider,
+      "url": "https://raw.githubusercontent.com/cioooou/subconverterini/refs/heads/main/Proxy.list",
+      "path": "./rules/Proxy.list"
+    },
+    "Lan": {
+      ...txtProvider,
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Lan/Lan.list",
+      "path": "./rules/Lan.list"
+    },
+    "Download": {
+      ...txtProvider,
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Download/Download.list",
+      "path": "./rules/Download.list"
+    },
+    "China": {
+      ...txtProvider,
+      "url": "https://raw.githubusercontent.com/cioooou/subconverterini/refs/heads/main/China.list",
+      "path": "./rules/China.list"
+    }
   };
 
   // ── Rules ─────────────────────────────────────────────
@@ -308,7 +405,7 @@ function main(config) {
     "RULE-SET,Download,DIRECT",
     "RULE-SET,China,DIRECT",
     "GEOSITE,cn,DIRECT",
-    "GEOIP,CN,DIRECT,no-resolve",
+    "GEOIP,CN,DIRECT",
     "RULE-SET,Proxy,🔰 节点选择",
     "MATCH,🐟 漏网之鱼"
   ];
