@@ -2,15 +2,13 @@
 //https://gist.github.com/AnYiEE/fdce3f476dbdc1a905c9255d71c131f7
 //https://github.com/mwmi/ClashVergeGlobalScript
 // 参考 Verge Rev 示例 Script 配置
-
 // 🟢 针对 .list 文本规则：万能兼容模式
 const txtProvider = {
   "type": "http",
   "format": "text",
-  "behavior": "classical", // 设为 classical 以兼容 DOMAIN-KEYWORD 和 IP-CIDR  
+  "behavior": "classical", // 设为 classical 以兼容 DOMAIN-KEYWORD 和 IP-CIDR
   "interval": 86400
 };
-
 // 🔵 针对 .mrs 二进制规则：极致性能模式
 const mrsProvider = {
   "type": "http",
@@ -18,16 +16,15 @@ const mrsProvider = {
   "behavior": "domain",    // MRS 核心优势是 Domain 树匹配，设为 domain 性能最高
   "interval": 86400
 };
-
 const groupBaseOption = {
   "url": "https://cp.cloudflare.com/generate_204",
   "interval": 240,
   "tolerance": 80,
   "timeout": 2200,
   "max-failed-times": 1,
-  "lazy": true  // 新增：懒加载，减少启动压力
+  "lazy": true,  // 懒加载，减少启动压力
+  "expected-status": 204  // 只认 204，剔除返回异常页的假活节点
 };
-
 function main(config) {
   const proxyCount = config?.proxies?.length ?? 0;
   const proxyProviderCount =
@@ -37,10 +34,9 @@ function main(config) {
   if (proxyCount === 0 && proxyProviderCount === 0) {
     throw new Error("配置文件中未找到任何代理");
   }
-
   // ── 基础设置 ──────────────────────────────────────────
   config["mixed-port"] = 7890;
-  config["allow-lan"] = false;          // 修复：Mac 个人使用改为 false，true 会暴露局域网
+  config["allow-lan"] = false;          // 修复：个人使用改为 false，true 会暴露局域网
   config["ipv6"] = false;
   config["log-level"] = "warning";      // 修复：error 级别太低会漏掉有用日志，改 warning
   config["find-process-mode"] = "off";  // 修复：strict 在 Mac 需要完整磁盘权限，改为 off
@@ -55,20 +51,30 @@ function main(config) {
   config["ntp"] = {
     "enable": true,
     "write-to-system": false,
-    "server": "time.apple.com",
-    "server-port": 123
+    "server": "ntp.aliyun.com",
+    "port": 123,
+    "interval": 30
   };
   config["hosts"] = {
     "dns.alidns.com": ["223.5.5.5", "223.6.6.6"],
     "doh.pub": ["1.12.12.12", "120.53.53.53"],
-    "dns.google":     ["8.8.8.8", "8.8.4.4"]
+    "dns.google": ["8.8.8.8", "8.8.4.4"],
+    "cloudflare-dns.com": ["1.1.1.1", "1.0.0.1"]
   };
-  config["global-client-fingerprint"] = "chrome";
+  // TLS 指纹：全局键已弃用，仅保留上游配置源与逐节点两层
+  // 上游配置源：指纹 override + 独立健康检查（组级 url 不测聚合引入的节点）
   if (config["proxy-providers"]) {
     Object.values(config["proxy-providers"]).forEach(p => {
       p.override = {
         ...(p.override || {}),
         "client-fingerprint": "chrome"
+      };
+      p["health-check"] = {
+        ...(p["health-check"] || {}),
+        "enable": true,
+        "url": "https://cp.cloudflare.com/generate_204",
+        "interval": 240,
+        "lazy": true
       };
     });
   }
@@ -79,31 +85,30 @@ function main(config) {
       }
     });
   }
-
   // ── DNS ──────────────────────────────────────────────
-config["dns"] = {
-  "enable": true,
-  "ipv6": false,
-  "use-hosts": true,
-  "use-system-hosts": true,
-  "respect-rules": true,
-  "cache-algorithm": "arc",
-  "listen": "127.0.0.1:1053",
-  "enhanced-mode": "fake-ip",
-  "fake-ip-range": "198.18.0.1/16",
-  "fake-ip-filter": ["+.lan", "+.local", "+.localdomain", "localhost", "time.apple.com", "time.windows.com", "time.cloudflare.com", "+.pool.ntp.org", "+.ntp.org", "ntp.aliyun.com", "ntp1.aliyun.com", "+.stun.*", "stun.*", "+.msftconnecttest.com", "+.msftncsi.com", "captive.apple.com", "*.apple.com.cn", "localhost.ptlogin2.qq.com", "+.xiaohongshu.com", "+.xhscdn.com", "+.xhslink.com", "+.xhsamy.com", "+.xhesp.com", "+.xhs-ai.com", "+.feishu.cn", "+.feishu.net", "+.feishucdn.com", "+.feishuimg.com", "+.feishupkg.com", "+.larksuite.com", "+.pupufz.com", "geosite:cn"],
-  "default-nameserver": ["223.5.5.5", "119.29.29.29"],
-  "proxy-server-nameserver": ["223.5.5.5", "119.29.29.29"],
-  "nameserver": ["https://cloudflare-dns.com/dns-query", "https://dns.google/dns-query"],
-  "direct-nameserver": ["https://dns.alidns.com/dns-query", "https://doh.pub/dns-query"],
-  "nameserver-policy": {
-    "geosite:cn,private": ["https://dns.alidns.com/dns-query", "https://doh.pub/dns-query"]
-  },
-  "fallback": []
-};
+  config["dns"] = {
+    "enable": true,
+    "ipv6": false,
+    "use-hosts": true,
+    "use-system-hosts": true,
+    "respect-rules": true,
+    "cache-algorithm": "arc",
+    "listen": "127.0.0.1:1053",
+    "enhanced-mode": "fake-ip",
+    "fake-ip-range": "198.18.0.1/16",
+    "fake-ip-filter": ["+.lan", "+.local", "+.localdomain", "localhost", "time.apple.com", "time.windows.com", "time.cloudflare.com", "+.pool.ntp.org", "+.ntp.org", "ntp.aliyun.com", "ntp1.aliyun.com", "+.stun.*", "+.msftconnecttest.com", "+.msftncsi.com", "captive.apple.com", "+.apple.com.cn", "localhost.ptlogin2.qq.com", "+.xiaohongshu.com", "+.xhscdn.com", "+.xhslink.com", "+.xhsamy.com", "+.xhesp.com", "+.xhs-ai.com", "+.feishu.cn", "+.feishu.net", "+.feishucdn.com", "+.feishuimg.com", "+.feishupkg.com", "+.larksuite.com", "+.pupufz.com", "geosite:cn"],
+    "default-nameserver": ["223.5.5.5", "119.29.29.29"],
+    "proxy-server-nameserver": ["223.5.5.5", "119.29.29.29", "https://dns.alidns.com/dns-query"],
+    "nameserver": ["https://cloudflare-dns.com/dns-query", "https://dns.google/dns-query"],
+    "direct-nameserver": ["223.5.5.5", "119.29.29.29", "https://dns.alidns.com/dns-query", "https://doh.pub/dns-query"],
+    "nameserver-policy": {
+      "geosite:cn,private": ["https://dns.alidns.com/dns-query", "https://doh.pub/dns-query"]
+    },
+    "fallback": []
+  };
   // ── GeoData ───────────────────────────────────────────
   config["geodata-mode"] = true;
-  config["geodata-loader"] = "standard";   // 有效：Mac 内存充足推荐
+  config["geodata-loader"] = "standard";   // 有效：内存充足推荐
   config["geosite-matcher"] = "succinct";  // 有效：更快域名匹配算法
   config["geox-url"] = {
     "geoip":   "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geoip.dat",
@@ -111,19 +116,18 @@ config["dns"] = {
     "mmdb":    "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/country.mmdb",
     "asn":     "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/GeoLite2-ASN.mmdb"
   };
-
   // ── Sniffer ───────────────────────────────────────────
-config["sniffer"] = {
+  config["sniffer"] = {
     "enable": true,
     "force-dns-mapping": true,
     "parse-pure-ip": true,
     "sniff": {
       "TLS":  { "ports": ["443", "8443"] },
-      "HTTP": { "ports": ["80", "8080", "8880"], "override-destination": true }
+      "HTTP": { "ports": ["80", "8080", "8880"], "override-destination": true },
+      "QUIC": { "ports": ["443", "8443"] }
     },
-    "skip-domain": ["time.apple.com", "ntp.aliyun.com", "captive.apple.com", "msftconnecttest.com", "msftncsi.com", "*.github.com", "+.rules.dat", "+.rules.mrs"]
+    "skip-domain": ["time.apple.com", "ntp.aliyun.com", "captive.apple.com", "msftconnecttest.com", "msftncsi.com", "+.github.com", "+.push.apple.com", "+.icloud.com", "+.mzstatic.com", "+.rules.dat", "+.rules.mrs"]
   };
-
   // ── 代理组 ────────────────────────────────────────────
   config["proxy-groups"] = [
     {
