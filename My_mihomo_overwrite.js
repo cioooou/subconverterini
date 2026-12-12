@@ -3,6 +3,15 @@
 // https://github.com/mwmi/ClashVergeGlobalScript
 // 参考 Verge Rev 示例 Script 配置
 
+const groupBaseOption = {
+  "url": "https://www.gstatic.com/generate_204",
+  "interval": 300,
+  "tolerance": 100,
+  "timeout": 3000,
+  "max-failed-times": 2,
+  "lazy": false
+};
+
 function main(config) {
   const proxyCount = config?.proxies?.length ?? 0;
   const proxyProviderCount =
@@ -44,6 +53,7 @@ function main(config) {
   // TLS 指纹：全局键已弃用，仅保留上游配置源与逐节点两层
   if (config["proxy-providers"]) {
     Object.values(config["proxy-providers"]).forEach(p => {
+      if (!p || typeof p !== "object") return;
       p.override = {
         ...(p.override || {}),
         "client-fingerprint": "chrome"
@@ -51,9 +61,9 @@ function main(config) {
       p["health-check"] = {
         ...(p["health-check"] || {}),
         "enable": true,
-        "url": "https://cp.cloudflare.com/generate_204",
-        "interval": 240,
-        "lazy": false
+        "url": groupBaseOption.url,
+        "interval": groupBaseOption.interval,
+        "lazy": groupBaseOption.lazy
       };
     });
   }
@@ -65,18 +75,18 @@ function main(config) {
     });
   }
 
-  // ── 现有策略组参数与非懒健康检查 ─────────────────────
+  // ── 现有策略组参数与健康检查 ─────────────────────────
   if (Array.isArray(config["proxy-groups"])) {
     config["proxy-groups"].forEach(g => {
       if (!g || typeof g !== "object") return;
       if (g.type === "url-test" || g.type === "fallback") {
-        g.url = "https://cp.cloudflare.com/generate_204";
-        g.interval = 240;
-        g.timeout = 2200;
-        g["max-failed-times"] = 2;
-        g.lazy = false;
+        g.url = groupBaseOption.url;
+        g.interval = groupBaseOption.interval;
+        g.timeout = groupBaseOption.timeout;
+        g["max-failed-times"] = groupBaseOption["max-failed-times"];
+        g.lazy = groupBaseOption.lazy;
         if (g.type === "url-test") {
-          g.tolerance = 80;
+          g.tolerance = groupBaseOption.tolerance;
         }
       }
     });
