@@ -5,9 +5,9 @@
 
 const groupBaseOption = {
   "url": "https://www.gstatic.com/generate_204",
-  "interval": 300,
-  "tolerance": 100,
-  "timeout": 3000,
+  "interval": 180,
+  "tolerance": 80,
+  "timeout": 2500,
   "max-failed-times": 2,
   "lazy": false
 };
