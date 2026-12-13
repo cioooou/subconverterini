@@ -1,3 +1,63 @@
+# === Meta Muse & 新晋全能 AI 助理 / Agent ===
+DOMAIN-SUFFIX,muse.ai
+DOMAIN,ai.meta.com
+DOMAIN-SUFFIX,meta.ai
+DOMAIN-SUFFIX,vellum.ai
+DOMAIN-SUFFIX,manus.im
+DOMAIN-SUFFIX,genspark.ai
+DOMAIN-SUFFIX,devin.ai
+DOMAIN-SUFFIX,n8n.io
+DOMAIN-SUFFIX,n8n.cloud
+DOMAIN-SUFFIX,zapier.com
+DOMAIN-SUFFIX,firecrawl.dev
+DOMAIN-SUFFIX,langfuse.com
+
+# === TapNow & 视觉无限画布 ===
+DOMAIN-SUFFIX,tapnow.ai
+DOMAIN-SUFFIX,tapnow.media
+DOMAIN-SUFFIX,tapnow.tv
+DOMAIN-SUFFIX,tapnow.lol
+DOMAIN-KEYWORD,tapnow
+DOMAIN-SUFFIX,lovart.ai
+DOMAIN-SUFFIX,flora.ai
+DOMAIN-SUFFIX,florafauna.ai
+DOMAIN-SUFFIX,weavy.ai
+DOMAIN-SUFFIX,visualelectric.com
+DOMAIN-SUFFIX,glif.app
+
+# === 图像生成、矢量印花设计与高清放大 AI ===
+DOMAIN-SUFFIX,midjourney.com
+DOMAIN-SUFFIX,discord.com
+DOMAIN-SUFFIX,discordapp.com
+DOMAIN-SUFFIX,discordapp.net
+DOMAIN-SUFFIX,recraft.ai
+DOMAIN-SUFFIX,ideogram.ai
+DOMAIN-SUFFIX,krea.ai
+DOMAIN-SUFFIX,magnific.ai
+DOMAIN-SUFFIX,dzine.ai
+DOMAIN-SUFFIX,kittl.com
+DOMAIN-SUFFIX,leonardo.ai
+DOMAIN-SUFFIX,clipdrop.co
+DOMAIN-SUFFIX,openart.ai
+DOMAIN-SUFFIX,freepik.com
+DOMAIN-SUFFIX,civitai.com
+DOMAIN-SUFFIX,shakker.ai
+DOMAIN-SUFFIX,tensor.art
+DOMAIN-SUFFIX,seaart.ai
+DOMAIN-SUFFIX,piclumen.com
+DOMAIN-SUFFIX,bfl.ml
+DOMAIN-SUFFIX,blackforestlabs.ai
+DOMAIN-SUFFIX,fal.ai
+DOMAIN-SUFFIX,fal.run
+DOMAIN-SUFFIX,replicate.com
+DOMAIN-SUFFIX,replicate.delivery
+DOMAIN-SUFFIX,stability.ai
+DOMAIN-SUFFIX,dreamstudio.ai
+DOMAIN-SUFFIX,playground.com
+DOMAIN-SUFFIX,playgroundai.com
+DOMAIN-SUFFIX,photoroom.com
+DOMAIN-SUFFIX,remove.bg
+
 # === OpenAI & ChatGPT ===
 DOMAIN,api.openai.com
 DOMAIN,openai-api.arkoselabs.com
@@ -12,16 +72,24 @@ DOMAIN-SUFFIX,openaiapi-site.azureedge.net
 DOMAIN-SUFFIX,openai.com.cdn.cloudflare.net
 DOMAIN-SUFFIX,ai.com
 DOMAIN-SUFFIX,chat.com
+DOMAIN-SUFFIX,sora.com
+
+# === LiveKit (ChatGPT 实时语音与视频协议) ===
+DOMAIN-SUFFIX,chatgpt.livekit.cloud
+DOMAIN-SUFFIX,host.livekit.cloud
+DOMAIN-SUFFIX,turn.livekit.cloud
+DOMAIN-SUFFIX,livekit.io
 
 # === Claude & Anthropic ===
 DOMAIN-SUFFIX,claude.ai
 DOMAIN-SUFFIX,claude.com
 DOMAIN-SUFFIX,anthropic.com
+DOMAIN-SUFFIX,anthropic-static.com
 DOMAIN-SUFFIX,claudeusercontent.com
 DOMAIN-SUFFIX,servd-anthropic-website.b-cdn.net
 DOMAIN-SUFFIX,anthropic.com.cdn.cloudflare.net
 
-# === Google AI (Gemini, Bard, DeepMind) ===
+# === Google AI (Gemini, AI Studio, NotebookLM, DeepMind) ===
 DOMAIN,aida.googleapis.com
 DOMAIN,aisandbox-pa.googleapis.com
 DOMAIN,alkalicore-pa.clients6.google.com
@@ -30,8 +98,10 @@ DOMAIN,antigravity.google
 DOMAIN,daily-cloudcode-pa.googleapis.com
 DOMAIN,jules.google.com
 DOMAIN,robinfrontend-pa.googleapis.com
+DOMAIN,console.cloud.google.com
 DOMAIN-SUFFIX,ai.google.dev
 DOMAIN-SUFFIX,aistudio.google.com
+DOMAIN-SUFFIX,makersuite.google.com
 DOMAIN-SUFFIX,bard.google.com
 DOMAIN-SUFFIX,gemini.google
 DOMAIN-SUFFIX,gemini.google.com
@@ -41,81 +111,117 @@ DOMAIN-SUFFIX,notebooklm.google
 DOMAIN-SUFFIX,notebooklm.google.com
 DOMAIN-SUFFIX,deepmind.com
 DOMAIN-SUFFIX,deepmind.google
-DOMAIN,console.cloud.google.com
 DOMAIN-SUFFIX,cloudcode-pa.googleapis.com
 DOMAIN-SUFFIX,geller-pa.googleapis.com
 DOMAIN-SUFFIX,proactivebackend-pa.googleapis.com
+DOMAIN-SUFFIX,clients6.google.com
+DOMAIN-SUFFIX,usercontent.google.com
+DOMAIN-SUFFIX,labs.google
+DOMAIN-SUFFIX,aitestkitchen.withgoogle.com
 DOMAIN-KEYWORD,alkalimakersuite-pa.clients6.google.com
 
-# === Microsoft Copilot ===
+# === Microsoft Copilot & Designer ===
 DOMAIN-SUFFIX,copilot.microsoft.com
 DOMAIN-SUFFIX,sydney.bing.com
+DOMAIN-SUFFIX,designer.microsoft.com
 
 # === Perplexity AI ===
 DOMAIN-SUFFIX,pplx.ai
 DOMAIN-SUFFIX,perplexity.ai
+DOMAIN-SUFFIX,perplexity.com
 DOMAIN-SUFFIX,pplx-res.cloudinary.com
 
-# === LiveKit (ChatGPT 语音模式核心协议) ===
-DOMAIN-SUFFIX,chatgpt.livekit.cloud
-DOMAIN-SUFFIX,host.livekit.cloud
-DOMAIN-SUFFIX,turn.livekit.cloud
-DOMAIN-SUFFIX,livekit.io
-
-# === 其它主流 AI 平台 (Meta, X.ai, etc.) ===
-DOMAIN-SUFFIX,meta.ai
+# === 其它主流对话与聚合平台 (xAI, Poe, Mistral, Cohere) ===
 DOMAIN-SUFFIX,grok.com
 DOMAIN-SUFFIX,x.ai
 DOMAIN-SUFFIX,poe.com
 DOMAIN-SUFFIX,jasper.ai
-DOMAIN,openrouter.ai
+DOMAIN-SUFFIX,mistral.ai
+DOMAIN-SUFFIX,cohere.com
+DOMAIN-SUFFIX,cohere.ai
+DOMAIN-SUFFIX,character.ai
+DOMAIN-SUFFIX,you.com
 
-# === 开发者与图像 AI ===
-DOMAIN,gateway.ai.cloudflare.com
+# === 视频、音频与 3D 多媒体 AI ===
+DOMAIN-SUFFIX,runwayml.com
+DOMAIN-SUFFIX,luma.ai
+DOMAIN-SUFFIX,lumalabs.ai
+DOMAIN-SUFFIX,klingai.com
+DOMAIN-SUFFIX,hailuoai.video
+DOMAIN-SUFFIX,pika.art
+DOMAIN-SUFFIX,hedra.com
+DOMAIN-SUFFIX,heygen.com
+DOMAIN-SUFFIX,synthesia.io
+DOMAIN-SUFFIX,viggle.ai
+DOMAIN-SUFFIX,haiper.ai
+DOMAIN-SUFFIX,suno.com
+DOMAIN-SUFFIX,suno.ai
+DOMAIN-SUFFIX,udio.com
+DOMAIN-SUFFIX,elevenlabs.io
+DOMAIN-SUFFIX,meshy.ai
+DOMAIN-SUFFIX,tripo3d.ai
+
+# === AI 编程与前端构建 ===
+DOMAIN-SUFFIX,cursor.com
+DOMAIN-SUFFIX,cursor.sh
+DOMAIN-SUFFIX,cursor-cdn.com
+DOMAIN-SUFFIX,windsurf.com
+DOMAIN-SUFFIX,codeium.com
+DOMAIN-SUFFIX,v0.dev
+DOMAIN-SUFFIX,bolt.new
+DOMAIN-SUFFIX,lovable.dev
+DOMAIN-SUFFIX,replit.com
 DOMAIN-SUFFIX,dify.ai
-DOMAIN-SUFFIX,clipdrop.co
-DOMAIN-SUFFIX,openart.ai
+DOMAIN-SUFFIX,githubcopilot.com
+DOMAIN-SUFFIX,trae.ai
+
+# === 模型库、API 聚合与推理算力底座 ===
+DOMAIN,gateway.ai.cloudflare.com
+DOMAIN-SUFFIX,openrouter.ai
+DOMAIN-SUFFIX,huggingface.co
+DOMAIN-SUFFIX,hf.co
+DOMAIN-SUFFIX,together.ai
+DOMAIN-SUFFIX,groq.com
+DOMAIN-SUFFIX,fireworks.ai
+DOMAIN-SUFFIX,deepinfra.com
+DOMAIN-SUFFIX,chathub.gg
 DOMAIN-SUFFIX,g.ai
 
-# === 支持性服务 (短网址/代理相关) ===
-DOMAIN,ct.palcloud.top
-DOMAIN-SUFFIX,lihi.io
-DOMAIN-SUFFIX,lihi.cc
-
-# === LobeChat & 同步服务 (针对你目前的软件需求) ===
+# === 客户端同步、实时数据库、登录鉴权与防风控 ===
+DOMAIN-SUFFIX,supabase.co
+DOMAIN-SUFFIX,supabase.in
 DOMAIN-SUFFIX,lobehub.com
 DOMAIN-SUFFIX,lobechat.com
 DOMAIN-SUFFIX,clerk.com
 DOMAIN,api.clerk.dev
-
-# === OpenRouter & API 增强 (确保 API 响应更稳) ===
-DOMAIN-SUFFIX,openrouter.ai
-DOMAIN-SUFFIX,chathub.gg
-
-# === 绘图 & 视觉 AI (针对改图需求补充) ===
-DOMAIN-SUFFIX,midjourney.com
-DOMAIN-SUFFIX,discord.com
-DOMAIN-SUFFIX,discordapp.com
-DOMAIN-SUFFIX,discordapp.net
-DOMAIN-SUFFIX,fal.ai
-DOMAIN-SUFFIX,fal.run
-DOMAIN-SUFFIX,replicate.com
-DOMAIN-SUFFIX,replicate.delivery
-DOMAIN-SUFFIX,bfl.ml
-
-# === 音乐 & 多媒体 AI (主流补充) ===
-DOMAIN-SUFFIX,suno.com
-DOMAIN-SUFFIX,suno.ai
-DOMAIN-SUFFIX,udio.com
-DOMAIN-SUFFIX,runwayml.com
-DOMAIN-SUFFIX,luma.ai
-
-# === 其它开发者常用 AI 补充 (针对代码分析) ===
-DOMAIN-SUFFIX,cursor.com
-DOMAIN-SUFFIX,v0.dev
 DOMAIN-SUFFIX,kinde.com
+DOMAIN-SUFFIX,auth0.com
+DOMAIN-SUFFIX,workos.com
+DOMAIN-SUFFIX,stytch.com
+DOMAIN-SUFFIX,descope.com
 DOMAIN-SUFFIX,tally.so
-
-# === 支付与风控支持 (确保充值顺利) ===
 DOMAIN-SUFFIX,intercom.io
 DOMAIN-SUFFIX,intercomcdn.com
+DOMAIN-SUFFIX,arkoselabs.com
+DOMAIN-SUFFIX,funcaptcha.com
+DOMAIN-SUFFIX,hcaptcha.com
+DOMAIN-SUFFIX,challenges.cloudflare.com
+
+# === 桌面客户端更新源与遥测防断连 ===
+DOMAIN-SUFFIX,electronjs.org
+DOMAIN-SUFFIX,todesktop.com
+DOMAIN-SUFFIX,update.code.visualstudio.com
+DOMAIN-SUFFIX,sentry.io
+DOMAIN-SUFFIX,datadoghq.com
+DOMAIN-SUFFIX,launchdarkly.com
+DOMAIN-SUFFIX,segment.io
+DOMAIN-SUFFIX,segment.com
+DOMAIN-SUFFIX,mixpanel.com
+DOMAIN-SUFFIX,amplitude.com
+DOMAIN-SUFFIX,posthog.com
+DOMAIN-SUFFIX,statsig.com
+
+# === 支持性短链与关联服务 ===
+DOMAIN,ct.palcloud.top
+DOMAIN-SUFFIX,lihi.io
+DOMAIN-SUFFIX,lihi.cc
