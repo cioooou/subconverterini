@@ -1,65 +1,77 @@
-# === [1. 跨境电商] ===
-# 核心逻辑：修复 SHEIN/TEMU 图片空白、翻页报错、App 识图没网
+# === [0. 境外加密 DNS 通道] ===
+DOMAIN,1.1.1.1
+DOMAIN,1.0.0.1
+DOMAIN,8.8.8.8
+DOMAIN,8.8.4.4
+DOMAIN,cloudflare-dns.com
+DOMAIN,dns.google
 
+# === [1. 跨境电商] ===
 # --- [SHEIN & 设计师素材专区] ---
 DOMAIN-KEYWORD,shein
 DOMAIN-SUFFIX,shein.com
-DOMAIN-SUFFIX,sheinapi.com       
-DOMAIN-SUFFIX,sheimg.com         
-DOMAIN-SUFFIX,sheinsv.com        
-DOMAIN-SUFFIX,sheingroup.com     
+DOMAIN-SUFFIX,sheinapi.com
+DOMAIN-SUFFIX,sheimg.com
+DOMAIN-SUFFIX,sheinsv.com
+DOMAIN-SUFFIX,sheingroup.com
 DOMAIN-SUFFIX,sheinapi-cloud.com
-DOMAIN-SUFFIX,staticimg.com      
-DOMAIN-SUFFIX,imgix.net           
-DOMAIN-SUFFIX,qh-img.com          
-DOMAIN-SUFFIX,ordercloud.io       
+DOMAIN-SUFFIX,staticimg.com
+DOMAIN-SUFFIX,imgix.net
+DOMAIN-SUFFIX,qh-img.com
+DOMAIN-SUFFIX,ordercloud.io
 
-# --- [SHEIN & TEMU 核心算法] ---
-DOMAIN-SUFFIX,algolia.net        
+# --- [SHEIN & TEMU 核心算法与推荐] ---
+DOMAIN-SUFFIX,algolia.net
 DOMAIN-SUFFIX,algolianet.com
 DOMAIN-SUFFIX,algolia.io
 
 # --- [TEMU & 拼多多海外版专项] ---
 DOMAIN-KEYWORD,temu
 DOMAIN-SUFFIX,temu.com
-DOMAIN-SUFFIX,pinduoduo.net       
-DOMAIN-SUFFIX,pddpic.com         
+DOMAIN-SUFFIX,kwcdn.com
+DOMAIN-SUFFIX,pinduoduo.net
+DOMAIN-SUFFIX,pddpic.com
 DOMAIN-SUFFIX,temu-image.com
 
-# --- [通用视觉 AI 与 其它电商平台] ---
-DOMAIN-SUFFIX,imagerecognition.io  
+# --- [通用视觉 AI 与其它电商平台] ---
+DOMAIN-SUFFIX,imagerecognition.io
 DOMAIN-KEYWORD,visual-search
 DOMAIN-SUFFIX,aliexpress.com
+DOMAIN-SUFFIX,alicdn.com
 DOMAIN-SUFFIX,alibaba.com
 DOMAIN-SUFFIX,dhgate.com
 DOMAIN-SUFFIX,made-in-china.com
-DOMAIN-SUFFIX,terabox.com         
+DOMAIN-SUFFIX,terabox.com
 DOMAIN-SUFFIX,teraboxcdn.com
 DOMAIN-KEYWORD,kuaimai
 
 # --- [环境修复与核心加速] ---
 DOMAIN-SUFFIX,geo-location.shein.com
 DOMAIN-SUFFIX,api-geo.shein.com
-DOMAIN-SUFFIX,googletagmanager.com 
-DOMAIN-SUFFIX,cloudfront.net       
-DOMAIN-SUFFIX,akamaihd.net         
-DOMAIN-SUFFIX,fastly.net          
+DOMAIN-SUFFIX,googletagmanager.com
+DOMAIN-SUFFIX,googletagservices.com
+DOMAIN-SUFFIX,google-analytics.com
 
 # === [2. 外贸通讯] ===
-# 逻辑：覆盖全球主流客户通讯工具，加入 IP 段强制纠偏，防止 DNS 污染
 DOMAIN-SUFFIX,whatsapp.com
 DOMAIN-SUFFIX,whatsapp.net
+DOMAIN-SUFFIX,wa.me
 DOMAIN-SUFFIX,discord.com
 DOMAIN-SUFFIX,discord.gg
 DOMAIN-SUFFIX,discordapp.com
 DOMAIN-SUFFIX,discordapp.net
 DOMAIN-SUFFIX,lin.ee
 DOMAIN-SUFFIX,line.me
+DOMAIN-SUFFIX,linecorp.com
 DOMAIN-SUFFIX,kakao.com
 DOMAIN-SUFFIX,kakaocdn.net
+DOMAIN-SUFFIX,kakaotalk.com
 DOMAIN-SUFFIX,x.com
+DOMAIN-SUFFIX,twitter.com
 DOMAIN-SUFFIX,twimg.com
 DOMAIN-SUFFIX,t.co
+DOMAIN-SUFFIX,slack.com
+DOMAIN-SUFFIX,slack-edge.com
 # WhatsApp & Line 核心 IP 段 (no-resolve 强制代理)
 IP-CIDR,18.194.0.0/15,no-resolve
 IP-CIDR,34.224.0.0/12,no-resolve
@@ -67,24 +79,26 @@ IP-CIDR,54.242.0.0/15,no-resolve
 IP-CIDR,108.168.174.0/16,no-resolve
 IP-CIDR,103.2.28.0/24,no-resolve
 
-# === [3. 设计师素材库] ===
-# 逻辑：补全了设计师常用的高清图库和它们的图片服务器 (CDN)
+# === [3. 设计师素材库与设计工具] ===
 DOMAIN-SUFFIX,pinterest.com
-DOMAIN-SUFFIX,pinimg.com     
+DOMAIN-SUFFIX,pinimg.com
 DOMAIN-SUFFIX,behance.net
 DOMAIN-SUFFIX,dribbble.com
 DOMAIN-SUFFIX,unsplash.com
 DOMAIN-SUFFIX,freepik.com
 DOMAIN-SUFFIX,shutterstock.com
 DOMAIN-SUFFIX,vectorstock.com
+DOMAIN-SUFFIX,artstation.com
+DOMAIN-SUFFIX,figma.com
+DOMAIN-SUFFIX,canva.com
 DOMAIN-SUFFIX,pixiv.net
 DOMAIN-SUFFIX,pximg.net
 DOMAIN-SUFFIX,fanbox.cc
 
-# === [4. 核心基础设施] ===
-# 逻辑：补全所有主流 CDN 和验证服务，确保脚本和样式表 100% 走代理加载
+# === [4. 核心基础设施与人机验证] ===
 DOMAIN-SUFFIX,cloudflare.com
 DOMAIN-SUFFIX,challenges.cloudflare.com
+DOMAIN-SUFFIX,turnstile.cloudflare.com
 DOMAIN-SUFFIX,cloudfront.net
 DOMAIN-SUFFIX,akamaihd.net
 DOMAIN-SUFFIX,edgekey.net
@@ -93,6 +107,10 @@ DOMAIN-SUFFIX,fastly.net
 DOMAIN-SUFFIX,azureedge.net
 DOMAIN-SUFFIX,amazon.com
 DOMAIN-SUFFIX,amazonaws.com
+DOMAIN-SUFFIX,hcaptcha.com
+DOMAIN-SUFFIX,recaptcha.net
+DOMAIN-SUFFIX,gstatic.com
+DOMAIN-SUFFIX,googleusercontent.com
 # AWS 核心 IP 段补漏
 IP-CIDR,13.32.0.0/15,no-resolve
 IP-CIDR,52.58.0.0/15,no-resolve
@@ -101,33 +119,31 @@ IP-CIDR,52.58.0.0/15,no-resolve
 DOMAIN-SUFFIX,adspower.com
 DOMAIN-SUFFIX,hubstudio.com
 DOMAIN-SUFFIX,notion.so
+DOMAIN-SUFFIX,notion.site
 DOMAIN-SUFFIX,linkedin.com
 DOMAIN-SUFFIX,licdn.com
 DOMAIN-SUFFIX,zoom.us
 DOMAIN-SUFFIX,wikipedia.org
 DOMAIN-SUFFIX,reddit.com
+DOMAIN-SUFFIX,redd.it
 DOMAIN-SUFFIX,v2ex.com
 DOMAIN-SUFFIX,medium.com
 DOMAIN-SUFFIX,stackoverflow.com
+DOMAIN-SUFFIX,github.com
+DOMAIN-SUFFIX,githubusercontent.com
 DOMAIN-SUFFIX,docker.com
 DOMAIN-SUFFIX,gitlab.com
 
-# === [6. 国外域名] ===
+# === [6. 海外站点与多媒体] ===
 DOMAIN-SUFFIX,steamcommunity.com
 DOMAIN-SUFFIX,steampowered.com
 DOMAIN-SUFFIX,twitch.tv
-DOMAIN-KEYWORD,porn
 DOMAIN-SUFFIX,t66y.com
 DOMAIN-SUFFIX,pornhub.com
+DOMAIN-SUFFIX,phncdn.com
+DOMAIN-SUFFIX,phprcdn.com
 DOMAIN-SUFFIX,iwara.tv
 DOMAIN-SUFFIX,vikacg.com
-DOMAIN-SUFFIX,eu
-DOMAIN-SUFFIX,hk
-DOMAIN-SUFFIX,jp
-DOMAIN-SUFFIX,kr
-DOMAIN-SUFFIX,sg
-DOMAIN-SUFFIX,tw
-DOMAIN-SUFFIX,uk
 DOMAIN-KEYWORD,javbus
 DOMAIN-SUFFIX,javbus.com
 DOMAIN-SUFFIX,buscdn.me
@@ -138,13 +154,9 @@ DOMAIN-SUFFIX,jav321.com
 DOMAIN-SUFFIX,javme.net
 DOMAIN-SUFFIX,btsow.pw
 DOMAIN-SUFFIX,sukebei.nyaa.si
-DOMAIN-SUFFIX,t66y.com
 DOMAIN-SUFFIX,south-plus.net
 DOMAIN-SUFFIX,level-plus.net
 DOMAIN-SUFFIX,white-plus.net
-DOMAIN-SUFFIX,pornhub.com
-DOMAIN-SUFFIX,phncdn.com       
-DOMAIN-SUFFIX,phprcdn.com
 DOMAIN-SUFFIX,missav.com
 DOMAIN-SUFFIX,missav.net
 DOMAIN-SUFFIX,jable.tv
@@ -153,21 +165,23 @@ DOMAIN-SUFFIX,xvideos.com
 DOMAIN-SUFFIX,xnxx.com
 DOMAIN-SUFFIX,spankbang.com
 DOMAIN-SUFFIX,hanime1.me
-DOMAIN-SUFFIX,iwara.tv
-DOMAIN-SUFFIX,vikacg.com
 DOMAIN-SUFFIX,nhentai.net
 DOMAIN-SUFFIX,hitomi.la
 DOMAIN-SUFFIX,exhentai.org
 DOMAIN-SUFFIX,e-hentai.org
 DOMAIN-SUFFIX,wnacg.com
 DOMAIN-SUFFIX,rule34.xxx
-DOMAIN-SUFFIX,hcaptcha.com    
-DOMAIN-SUFFIX,recaptcha.net    
-DOMAIN-SUFFIX,cloudflare.com  
-DOMAIN-SUFFIX,ajay.app     
-DOMAIN-SUFFIX,disqus.com   
-DOMAIN-SUFFIX,gravatar.com  
+DOMAIN-SUFFIX,ajay.app
+DOMAIN-SUFFIX,disqus.com
+DOMAIN-SUFFIX,gravatar.com
 DOMAIN-KEYWORD,porn
 DOMAIN-KEYWORD,sex
 DOMAIN-KEYWORD,adult
 DOMAIN-KEYWORD,hentai
+DOMAIN-SUFFIX,eu
+DOMAIN-SUFFIX,hk
+DOMAIN-SUFFIX,jp
+DOMAIN-SUFFIX,kr
+DOMAIN-SUFFIX,sg
+DOMAIN-SUFFIX,tw
+DOMAIN-SUFFIX,uk
