@@ -5,8 +5,8 @@
 
 const groupBaseOption = {
   "url": "https://www.gstatic.com/generate_204",
-  "interval": 180,
-  "tolerance": 80,
+  "interval": 200,
+  "tolerance": 100,
   "timeout": 2500,
   "max-failed-times": 2,
   "lazy": false
@@ -24,12 +24,12 @@ function main(config) {
 
   // ── 基础设置 ──────────────────────────────────────────
   config["mixed-port"] = 7890;
-  config["allow-lan"] = false;          // 修复：个人使用改为 false，true 会暴露局域网
+  config["allow-lan"] = false;
   config["ipv6"] = false;
-  config["log-level"] = "warning";      // 修复：error 级别太低会漏掉有用日志，改 warning
-  config["find-process-mode"] = "off";  // 修复：strict 在 Mac 需要完整磁盘权限，改为 off
-  config["keep-alive-idle"] = 120;      // 有效：120秒无数据才开始探测
-  config["keep-alive-interval"] = 30;   // 有效：探测包间隔30秒
+  config["log-level"] = "warning";
+  config["find-process-mode"] = "off";
+  config["keep-alive-idle"] = 30;
+  config["keep-alive-interval"] = 15;
   config["tcp-concurrent"] = true;
   config["unified-delay"] = true;
   config["profile"] = {
@@ -50,7 +50,7 @@ function main(config) {
     "cloudflare-dns.com": ["1.1.1.1", "1.0.0.1"]
   };
 
-  // TLS 指纹：全局键已弃用，仅保留上游配置源与逐节点两层
+  // TLS 指纹：仅保留上游配置源与逐节点两层
   if (config["proxy-providers"]) {
     Object.values(config["proxy-providers"]).forEach(p => {
       if (!p || typeof p !== "object") return;
@@ -75,24 +75,7 @@ function main(config) {
     });
   }
 
-  // ── 现有策略组参数与健康检查 ─────────────────────────
-  if (Array.isArray(config["proxy-groups"])) {
-    config["proxy-groups"].forEach(g => {
-      if (!g || typeof g !== "object") return;
-      if (g.type === "url-test" || g.type === "fallback") {
-        g.url = groupBaseOption.url;
-        g.interval = groupBaseOption.interval;
-        g.timeout = groupBaseOption.timeout;
-        g["max-failed-times"] = groupBaseOption["max-failed-times"];
-        g.lazy = groupBaseOption.lazy;
-        if (g.type === "url-test") {
-          g.tolerance = groupBaseOption.tolerance;
-        }
-      }
-    });
-  }
-
-  // ── DNS ──────────────────────────────────────────────
+  // ── DNS（严格防泄露：国内外解析完全隔离 + 首包提速）──
   config["dns"] = {
     "enable": true,
     "ipv6": false,
@@ -114,12 +97,29 @@ function main(config) {
       "+.pupufz.com",
       "geosite:cn"
     ],
+    // 仅用于引导解析 DoH 域名本身
     "default-nameserver": ["223.5.5.5", "119.29.29.29"],
+    // 仅用于解析机场节点域名
     "proxy-server-nameserver": ["223.5.5.5", "119.29.29.29", "https://dns.alidns.com/dns-query"],
-    "nameserver": ["https://cloudflare-dns.com/dns-query", "https://dns.google/dns-query"],
-    "direct-nameserver": ["223.5.5.5", "119.29.29.29", "https://dns.alidns.com/dns-query", "https://doh.pub/dns-query"],
+    // 纯境外 IP 直连 DoH（配合 respect-rules 与 Proxy.list 中的境外 DNS 走代理，绝不混入国内 DNS）
+    "nameserver": [
+      "https://1.1.1.1/dns-query",
+      "https://8.8.8.8/dns-query",
+      "https://1.0.0.1/dns-query"
+    ],
+    // 仅用于命中 DIRECT 直连规则的域名
+    "direct-nameserver": [
+      "223.5.5.5",
+      "119.29.29.29",
+      "https://dns.alidns.com/dns-query",
+      "https://doh.pub/dns-query"
+    ],
+    // 国内域名强制走国内加密 DNS
     "nameserver-policy": {
-      "geosite:cn,private": ["https://dns.alidns.com/dns-query", "https://doh.pub/dns-query"]
+      "geosite:cn,private": [
+        "https://dns.alidns.com/dns-query",
+        "https://doh.pub/dns-query"
+      ]
     },
     "fallback": []
   };
@@ -142,8 +142,7 @@ function main(config) {
     "parse-pure-ip": true,
     "sniff": {
       "TLS":  { "ports": ["443", "8443"] },
-      "HTTP": { "ports": ["80", "8080", "8880"], "override-destination": true },
-      "QUIC": { "ports": ["443", "8443"] }
+      "HTTP": { "ports": ["80", "8080", "8880"], "override-destination": true }
     },
     "skip-domain": [
       "time.apple.com", "ntp.aliyun.com", "captive.apple.com",
@@ -469,8 +468,6 @@ function main(config) {
 
   // ── Rules ─────────────────────────────────────────────
   config["rules"] = [
-    "DOMAIN,cloudflare-dns.com,🔰 节点选择",
-    "DOMAIN,dns.google,🔰 节点选择",
     "RULE-SET,UnBan,DIRECT",
     "RULE-SET,WeChat,✅ 微信服务",
     "RULE-SET,Block,🛑 广告拦截",
