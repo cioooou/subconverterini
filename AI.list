@@ -14,10 +14,6 @@ DOMAIN-SUFFIX,langfuse.com
 
 # === TapNow & 视觉无限画布 ===
 DOMAIN-SUFFIX,tapnow.ai
-DOMAIN-SUFFIX,tapnow.media
-DOMAIN-SUFFIX,tapnow.tv
-DOMAIN-SUFFIX,tapnow.lol
-DOMAIN-KEYWORD,tapnow
 DOMAIN-SUFFIX,lovart.ai
 DOMAIN-SUFFIX,flora.ai
 DOMAIN-SUFFIX,florafauna.ai
@@ -46,14 +42,15 @@ DOMAIN-SUFFIX,tensor.art
 DOMAIN-SUFFIX,seaart.ai
 DOMAIN-SUFFIX,piclumen.com
 DOMAIN-SUFFIX,bfl.ml
+DOMAIN-SUFFIX,bfl.ai
 DOMAIN-SUFFIX,blackforestlabs.ai
 DOMAIN-SUFFIX,fal.ai
 DOMAIN-SUFFIX,fal.run
+DOMAIN-SUFFIX,fal.media
 DOMAIN-SUFFIX,replicate.com
 DOMAIN-SUFFIX,replicate.delivery
 DOMAIN-SUFFIX,stability.ai
 DOMAIN-SUFFIX,dreamstudio.ai
-DOMAIN-SUFFIX,playground.com
 DOMAIN-SUFFIX,playgroundai.com
 DOMAIN-SUFFIX,photoroom.com
 DOMAIN-SUFFIX,remove.bg
