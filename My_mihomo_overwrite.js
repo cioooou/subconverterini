@@ -245,7 +245,7 @@ function main(config) {
       ...groupBaseOption,
       "name": "Ⓜ️ 微软服务",
       "type": "select",
-      "proxies": ["🔰 节点选择", "🇭🇰 香港节点", "🇺🇸 美国节点", "DIRECT"],
+      "proxies": ["🌊 低载链路", "🔰 节点选择", "🇭🇰 香港节点", "🇺🇸 美国节点", "DIRECT"],
       "icon": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Microsoft.png"
     },
     {
