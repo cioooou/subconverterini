@@ -245,7 +245,7 @@ function main(config) {
       ...groupBaseOption,
       "name": "Ⓜ️ 微软服务",
       "type": "select",
-      "proxies": ["🔰 节点选择", "🇭🇰 香港节点", "🇺🇸 美国节点", "DIRECT"],
+      "proxies": ["🌊 低载链路", "🔰 节点选择", "🇭🇰 香港节点", "🇺🇸 美国节点", "DIRECT"],
       "icon": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Microsoft.png"
     },
     {
@@ -471,6 +471,7 @@ function main(config) {
     "RULE-SET,UnBan,DIRECT",
     "RULE-SET,WeChat,✅ 微信服务",
     "RULE-SET,Block,🛑 广告拦截",
+    "RULE-SET,China,DIRECT",    
     "RULE-SET,AI,🤖 AI服务",
     "RULE-SET,GoogleFCM,📢 谷歌服务",
     "RULE-SET,YouTube,📹 油管视频",
@@ -486,7 +487,6 @@ function main(config) {
     "GEOSITE,private,DIRECT",
     "GEOIP,private,DIRECT,no-resolve",
     "RULE-SET,Download,DIRECT",
-    "RULE-SET,China,DIRECT",
     "GEOSITE,cn,DIRECT",
     "GEOIP,CN,DIRECT",
     "RULE-SET,Proxy,🔰 节点选择",
