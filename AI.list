@@ -1,3 +1,20 @@
+# === WorkBuddy 国际版（腾讯海外版）===
+# 核心：主站/API、下载与 CDN、分享页、海外门户
+DOMAIN-SUFFIX,workbuddy.ai
+DOMAIN-SUFFIX,codebuddy.ai
+DOMAIN-SUFFIX,workbuddy.link
+DOMAIN-SUFFIX,workbuddy.cc
+
+# 辅助：遥测、风控、安全 SDK、对象存储
+DOMAIN-SUFFIX,tgalileo.com
+DOMAIN-SUFFIX,turingfraud.net
+DOMAIN-SUFFIX,tencentsmh.com
+DOMAIN-SUFFIX,myqcloud.com
+
+# 按需：作品预览/沙箱、页面宿主（仅应用白名单出现，本机未见实际请求）
+DOMAIN-SUFFIX,workbuddy.agentos-worker.net
+DOMAIN-SUFFIX,workbuddy.host
+
 # === Meta Muse & 新晋全能 AI 助理 / Agent ===
 DOMAIN-SUFFIX,muse.ai
 DOMAIN,ai.meta.com
